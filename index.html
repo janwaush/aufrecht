@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1220" />
+<title>Aufrecht</title>
+<meta name="description" content="Kostenloser Bewegungs-Check mit Übungsplan in 3D: Kraft, Nerven, Mobilität, Schuhe und Alltag. Ohne Konto, offline nutzbar. Free posture and movement check with 3D exercises." />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style-d95b0878.css">
+</head>
+<body>
+<div id="app" data-theme="light">
+  <div id="shell">
+    <header id="head"></header>
+    <main id="page"><noscript>Bitte JavaScript einschalten. / Please enable JavaScript.</noscript></main>
+    <nav id="nav" aria-label="Hauptmenü" data-i18n-aria="Hauptmenü"></nav>
+  </div>
+  <section id="train" aria-label="Training"></section>
+  <div id="stoast" role="status"></div>
+  <div id="load3d" hidden data-i18n="3D-Modell wird geladen …">3D-Modell wird geladen …</div>
+  <div id="viewport"></div>
+
+  <header class="topbar">
+    <button type="button" class="icon-btn back3d" data-s="close3d" title="Zurück" data-i18n-title="Zurück" data-i18n-aria="Zurück" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <nav class="tabs" id="mode-tabs" aria-label="Bereich wählen" data-i18n-aria="Bereich wählen">
+      <button type="button" data-mode="anatomie" class="is-active"><span class="tab-ico">◎</span><span data-i18n="Anatomie">Anatomie</span></button>
+      <button data-nur="oeffentlich" type="button" data-mode="schmerz"><span class="tab-ico">◉</span><span data-i18n="Atlas">Atlas</span></button>
+      <button type="button" data-mode="ketten"><span class="tab-ico">⛓</span><span data-i18n="Ketten">Ketten</span></button>
+      <button type="button" data-mode="uebungen"><span class="tab-ico">▶</span><span data-i18n="Übungen">Übungen</span></button>
+      <button type="button" data-mode="routine"><span class="tab-ico">★</span><span data-i18n="Routine">Routine</span></button>
+    </nav>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="btn-theme" title="Hell/Dunkel" data-i18n-title="Hell/Dunkel">◐</button>
+      <button type="button" class="icon-btn" id="btn-help" title="Hilfe" data-i18n-title="Hilfe">?</button>
+    </div>
+  </header>
+
+  <aside class="panel panel-left" id="left-panel">
+    <div class="panel-head">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <span class="panel-title" id="left-title" data-i18n="Ebenen">Ebenen</span>
+      <button type="button" class="icon-btn small" id="btn-left-close" title="Schließen" data-i18n-title="Schließen">×</button>
+    </div>
+    <div class="panel-body" id="left-body"></div>
+  </aside>
+
+  <aside class="panel panel-right is-empty" id="right-panel" aria-live="polite">
+    <div class="panel-head">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <span class="panel-title" id="right-title" data-i18n="Details">Details</span>
+      <button type="button" class="icon-btn small" id="btn-right-close" title="Schließen (Esc)" data-i18n-title="Schließen (Esc)">×</button>
+    </div>
+    <div class="panel-body" id="inspector"></div>
+  </aside>
+
+  <div class="dock" id="dock">
+    <div class="player is-hidden" id="player">
+      <div class="player-row">
+        <button type="button" class="icon-btn" id="pl-prev" title="Vorheriger Schritt (←)" data-i18n-title="Vorheriger Schritt (←)">⏮</button>
+        <button type="button" class="icon-btn primary" id="pl-play" title="Abspielen/Pause (Leertaste)" data-i18n-title="Abspielen/Pause (Leertaste)">❚❚</button>
+        <button type="button" class="icon-btn" id="pl-next" title="Nächster Schritt (→)" data-i18n-title="Nächster Schritt (→)">⏭</button>
+        <div class="pl-info">
+          <div class="pl-label" id="pl-label">–</div>
+          <div class="pl-bar"><div class="pl-fill" id="pl-fill"></div></div>
+        </div>
+        <button type="button" class="icon-btn pl-more" id="pl-more" title="Tempo, Hilfen, Beenden" data-i18n-title="Tempo, Hilfen, Beenden" aria-expanded="false">⋯</button>
+      </div>
+      <div class="pl-tools" id="pl-tools" role="group" aria-label="Bewegungshilfen" data-i18n-aria="Bewegungshilfen">
+        <button type="button" class="pl-tool" data-guide="ghost" style="--c:#7dd3fc" title="Blasse Silhouette der nächsten Position – nur Körperteile, die sich noch bewegen" data-i18n-title="Blasse Silhouette der nächsten Position – nur Körperteile, die sich noch bewegen" data-i18n="Zielpose">Zielpose</button>
+        <button type="button" class="pl-tool" data-guide="angles" style="--c:#f472b6" title="Gelenkwinkel der Hauptgelenke dieser Übung (Abweichung von der Neutralstellung)" data-i18n-title="Gelenkwinkel der Hauptgelenke dieser Übung (Abweichung von der Neutralstellung)" data-i18n="Winkel">Winkel</button>
+        <button type="button" class="pl-tool" data-guide="forces" style="--c:#34d399" title="Lastverteilung auf die Auflageflächen, Körperschwerpunkt und Unterstützungsfläche" data-i18n-title="Lastverteilung auf die Auflageflächen, Körperschwerpunkt und Unterstützungsfläche" data-i18n="Kräfte">Kräfte</button>
+        <span class="pl-end">
+          <select id="pl-speed" title="Tempo" data-i18n-title="Tempo">
+            <option value="0.5">0,5×</option>
+            <option value="0.75">0,75×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1,5×</option>
+          </select>
+          <button type="button" class="icon-btn" id="pl-stop" title="Beenden" data-i18n-title="Beenden">■</button>
+        </span>
+      </div>
+    </div>
+    <div class="views" id="views">
+      <button type="button" data-view="front" data-i18n="Vorne">Vorne</button>
+      <button type="button" data-view="back" data-i18n="Hinten">Hinten</button>
+      <button type="button" data-view="left" data-i18n="Links">Links</button>
+      <button type="button" data-view="right" data-i18n="Rechts">Rechts</button>
+      <button type="button" data-view="head" data-i18n="Kopf">Kopf</button>
+      <button type="button" data-view="jaw" data-i18n="Kiefer">Kiefer</button>
+      <button type="button" data-view="back_upper" data-i18n="Schulter">Schulter</button>
+      <button type="button" data-view="pelvis" data-i18n="Becken">Becken</button>
+      <button type="button" data-view="knee" data-i18n="Knie">Knie</button>
+      <button type="button" data-view="feet" data-i18n="Füße">Füße</button>
+    </div>
+  </div>
+
+  <button type="button" class="fab fab-left" id="btn-left-open" title="Liste öffnen" data-i18n-title="Liste öffnen">☰</button>
+  <button type="button" class="fab fab-views" id="btn-views" title="Ansicht wählen" data-i18n-title="Ansicht wählen" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+
+  <button type="button" class="fab fab-full" id="btn-full" title="Vollbild" data-i18n-title="Vollbild"></button>
+  <button type="button" class="fab fab-layers" id="btn-layers" aria-expanded="false" aria-controls="layers-pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5zM2.5 12 12 17l9.5-5M2.5 16 12 21l9.5-5"/></svg><span data-i18n="Ebenen">Ebenen</span></button>
+  <div class="layers-pop" id="layers-pop" role="dialog" aria-label="Ebenen" data-i18n-aria="Ebenen" hidden></div>
+  <div class="mlegend" id="mlegend"></div>
+
+  <div class="tooltip" id="tooltip"></div>
+  <div class="toast" id="toast"></div>
+  <div class="hint" id="hint"></div>
+
+  <div class="modal is-hidden" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="help-title" data-i18n="So funktioniert's">So funktioniert's</h2>
+        <button type="button" class="icon-btn small" data-close>×</button>
+      </div>
+      <div class="modal-body">
+        <div class="help-grid">
+          <div><b>◎ <span data-i18n="Anatomie">Anatomie</span></b><p data-i18n="Muskeln, Sehnen, Knochen und Faszienlinien anklicken. Über „Ebenen“ Haut, Muskeln und Skelett ein- und ausblenden.">Muskeln, Sehnen, Knochen und Faszienlinien anklicken. Über „Ebenen“ Haut, Muskeln und Skelett ein- und ausblenden.</p></div>
+          <div data-nur="oeffentlich"><b>◉ <span data-i18n="Körper-Atlas">Körper-Atlas</span></b><p data-i18n="Eine Körperstelle antippen und nachschlagen, was dort liegt und welche Muskeln laut Karten dorthin ausstrahlen können. Dazu gibt es allgemeine Übungen für die Region. Allgemeines Wissen, keine Aussage über deine Beschwerden.">Eine Körperstelle antippen und nachschlagen, was dort liegt und welche Muskeln laut Karten dorthin ausstrahlen können. Dazu gibt es allgemeine Übungen für die Region. Allgemeines Wissen, keine Aussage über deine Beschwerden.</p></div>
+          <div><b>⛓ <span data-i18n="Ketten">Ketten</span></b><p data-i18n="Denkmodelle: Mögliche Ausgleichsmuster laufen Schritt für Schritt am Modell ab (verstärkt dargestellt). Rot = stärker belastet, Blau = weniger beteiligt.">Denkmodelle: Mögliche Ausgleichsmuster laufen Schritt für Schritt am Modell ab (verstärkt dargestellt). Rot = stärker belastet, Blau = weniger beteiligt.</p></div>
+          <div><b>▶ <span data-i18n="Übungen">Übungen</span></b><p data-i18n="87 animierte Übungen: Korrektur, Dehnung, Mobilisation, Kräftigung und Selbstmassage. Gelb = arbeitende Muskeln, Violett = gedehnte.">87 animierte Übungen: Korrektur, Dehnung, Mobilisation, Kräftigung und Selbstmassage. Gelb = arbeitende Muskeln, Violett = gedehnte.</p></div>
+          <div><b>★ <span data-i18n="Routine">Routine</span></b><p data-i18n="Übungen merken, eine Tagesroutine zusammenstellen und mit Timer abspielen. Wird nur in diesem Browser gespeichert.">Übungen merken, eine Tagesroutine zusammenstellen und mit Timer abspielen. Wird nur in diesem Browser gespeichert.</p></div>
+          <div><b data-i18n="Bedienung">Bedienung</b><p data-i18n="Ziehen = drehen · Rechtsklick/Zwei Finger = verschieben · Scrollen/Pinch = Zoom · Leertaste = Play/Pause · ←/→ = Schritt · Esc = schließen">Ziehen = drehen · Rechtsklick/Zwei Finger = verschieben · Scrollen/Pinch = Zoom · Leertaste = Play/Pause · ←/→ = Schritt · Esc = schließen</p></div>
+        </div>
+        <div class="disclaimer">
+          <b data-i18n="Hinweis:">Hinweis:</b> <span data-i18n="Dieses Modell ist ein vereinfachtes Lern- und Erklärwerkzeug (stilisierte Anatomie, Faszienlinien nach dem Anatomy-Trains-Konzept, Triggerpunkt-Muster nach Travell &amp; Simons). Es ersetzt keine Diagnose. Bei starken, nächtlichen, zunehmenden oder neurologischen Beschwerden (Taubheit, Lähmung), nach Unfällen sowie bei Zahnschmerz bitte ärztlich bzw. zahnärztlich abklären. Übungen schmerzfrei bis „angenehm ziehend“ ausführen.">Dieses Modell ist ein vereinfachtes Lern- und Erklärwerkzeug (stilisierte Anatomie, Faszienlinien nach dem Anatomy-Trains-Konzept, Triggerpunkt-Muster nach Travell &amp; Simons). Es ersetzt keine Diagnose. Bei starken, nächtlichen, zunehmenden oder neurologischen Beschwerden (Taubheit, Lähmung), nach Unfällen sowie bei Zahnschmerz bitte ärztlich bzw. zahnärztlich abklären. Übungen schmerzfrei bis „angenehm ziehend“ ausführen.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main-MNEQ2TMW.js"></script>
+</body>
+</html>
